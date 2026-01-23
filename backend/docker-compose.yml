@@ -1,16 +1,16 @@
 services:
   db:
-    ports:
-        - "5432:5432"
     image: postgres:16-alpine
+    ports:
+      - "5433:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
-      POSTGRES_DB: autoparts
+      POSTGRES_DB: freelancer_marketplace
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - freelancer_db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d autoparts"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d freelancer_marketplace"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -19,25 +19,19 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: autopiece_api
     ports:
-      - "127.0.0.1:3002:3000"
+      - "3003:3000"
     environment:
       NODE_ENV: development
       PORT: 3000
-      DATABASE_URL: postgres://postgres:password@db:5432/autoparts
-      DB_SSL: "false"
-
-      JWT_SECRET: a7ec9a328c2eb75d39f8c2f2cf5b3c24440a82f19b7d0db25562fb60d7debec636e0dc79d5963ea072a4c7c18e37ad56
-      JWT_EXPIRES_IN: 15m
-      JWT_REFRESH_EXPIRES_IN: 30d
-
+      DATABASE_URL: postgres://postgres:password@db:5432/freelancer_marketplace?sslmode=disable
       COOKIE_SECURE: "false"
       COOKIE_SAMESITE: lax
       COOKIE_DOMAIN: ""
-
       CORS_ORIGINS: http://localhost:3000,http://localhost:3001
-
+      JWT_SECRET: a7ec9a328d2eb75d39f8c2f2cf5b3c24440a82f19b7d0db25562fb60d7debec636e0dc79d5963ea072a4c7c18e37ad56
+      JWT_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 30d
       SESSION_FINGERPRINT_SECRET: dev_fingerprint_secret_very_secure_very_long_very_secret_very_nice_very_mysterious
       SESSION_FINGERPRINT_STRICT: "false"
     depends_on:
@@ -46,4 +40,4 @@ services:
     command: sh -c "npm run migration:run:prod && node dist/main.js"
 
 volumes:
-  db_data:
+  freelancer_db_data:
